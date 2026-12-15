@@ -9,6 +9,7 @@ from pathlib import Path
 from . import __version__
 from . import monitor as monitor_module
 from . import ots as ots_module
+from . import profiles as profiles_module
 from . import report as report_module
 from . import tsa as tsa_module
 from .pipeline import acquire
@@ -19,6 +20,8 @@ EPILOGO = """esempi:
   webforensicpage capture https://esempio.it -o . --tsa digicert --tsa sectigo --ots
   webforensicpage capture https://esempio.it --tsa https://tsa.miodominio.it --tsa-user utente
   webforensicpage verify ./acquisizioni/20261215T173000Z_esempio.it --ca-file radice.pem
+  webforensicpage login https://web.whatsapp.com --profilo cliente-rossi
+  webforensicpage capture https://web.whatsapp.com --profilo cliente-rossi
   webforensicpage monitor https://esempio.it -o ./sorveglianza --interval 1h
   webforensicpage inspect ./acquisizioni/.../timestamps/digicert.tsr
 """
@@ -72,6 +75,9 @@ def build_parser() -> argparse.ArgumentParser:
         "--browser-channel", default=None, metavar="CANALE",
         help="canale del browser: 'msedge' o 'chrome' per usare quello installato "
              "nel sistema (consigliato su Windows 11), vuoto per il Chromium di Playwright")
+    capture_parser.add_argument("--profilo", metavar="NOME",
+                                help="profilo di browser autenticato da riusare, "
+                                     "creato con il comando login")
     capture_parser.add_argument("--video", action="store_true",
                                 help="registra un video della sessione di navigazione")
     capture_parser.add_argument("--traceroute", action="store_true",
@@ -123,10 +129,27 @@ def build_parser() -> argparse.ArgumentParser:
     monitor_parser.add_argument("--tsa-password", help="password per TSA autenticata")
     monitor_parser.add_argument("--no-render", action="store_true",
                                 help="solo risposta HTTP, senza browser")
+    monitor_parser.add_argument("--profilo", metavar="NOME",
+                                help="profilo di browser autenticato da riusare")
     monitor_parser.add_argument("--browser-channel", default=None,
                                 help="canale del browser: msedge, chrome o vuoto")
     monitor_parser.add_argument("--status", action="store_true",
                                 help="mostra solo il riepilogo del monitoraggio ed esce")
+
+    # -- login ------------------------------------------------------------- #
+    login_parser = subparsers.add_parser(
+        "login", help="apre il browser per autenticarsi e salva il profilo")
+    login_parser.add_argument("url", help="pagina di accesso del servizio")
+    login_parser.add_argument("--profilo", required=True, metavar="NOME",
+                              help="nome del profilo da creare o aggiornare")
+    login_parser.add_argument("--browser-channel", default=None,
+                              help="canale del browser: msedge, chrome o vuoto")
+
+    # -- profili ------------------------------------------------------------ #
+    profili_parser = subparsers.add_parser(
+        "profili", help="elenca o elimina i profili di browser salvati")
+    profili_parser.add_argument("--elimina", metavar="NOME",
+                                help="elimina il profilo indicato e i suoi cookie")
 
     # -- inspect ----------------------------------------------------------- #
     inspect_parser = subparsers.add_parser(
@@ -160,6 +183,10 @@ def main(argv=None) -> int:
         return _cmd_verify(args)
     if args.command == "monitor":
         return _cmd_monitor(args)
+    if args.command == "login":
+        return _cmd_login(args)
+    if args.command == "profili":
+        return _cmd_profili(args)
     if args.command == "inspect":
         return _cmd_inspect(args)
     if args.command == "report":
@@ -220,8 +247,12 @@ def _cmd_capture(args) -> int:
             browser_channel=args.browser_channel, record_video=args.video,
             run_traceroute=args.traceroute, make_warc=not args.no_warc,
             make_report=not args.no_report, viewport=(width, height),
-            extra_wait_ms=args.wait, progress=lambda msg: print(msg, flush=True),
+            extra_wait_ms=args.wait, profile=args.profilo,
+            progress=lambda msg: print(msg, flush=True),
         )
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
     except KeyboardInterrupt:
         print("\nAcquisizione interrotta dall'operatore.", file=sys.stderr)
         return 130
@@ -241,6 +272,45 @@ def _cmd_capture(args) -> int:
             print(f"  data certa: {min(t['gen_time'] for t in valid)}")
         print(f"\nVerifica con:  webforensicpage verify {summary['case_dir']}")
     return 0 if any(t.get("ok") for t in summary["timestamps"]) or args.no_tsa else 1
+
+
+def _cmd_login(args) -> int:
+    try:
+        esito = profiles_module.interactive_login(
+            args.profilo, args.url, browser_channel=args.browser_channel)
+    except (RuntimeError, ValueError) as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+    print()
+    print(f"Profilo {'creato' if esito['creato'] else 'aggiornato'}: {esito['profilo']}")
+    print(f"  percorso   : {esito['percorso']}")
+    print(f"  ultima URL : {esito['url_finale']}")
+    print()
+    print("  Il profilo contiene i cookie di sessione dell'utenza usata:")
+    print("  conservalo come materiale riservato ed eliminalo a incarico concluso")
+    print(f"  con 'webforensicpage profili --elimina {esito['profilo']}'.")
+    print()
+    print(f"Acquisisci con:  webforensicpage capture <url> --profilo {esito['profilo']}")
+    return 0
+
+
+def _cmd_profili(args) -> int:
+    if args.elimina:
+        if profiles_module.delete_profile(args.elimina):
+            print(f"Profilo eliminato: {args.elimina}")
+            return 0
+        print(f"Profilo inesistente: {args.elimina}", file=sys.stderr)
+        return 1
+    profili = profiles_module.list_profiles()
+    if not profili:
+        print(f"Nessun profilo salvato in {profiles_module.profile_root()}")
+        print("Creane uno con: webforensicpage login <url> --profilo <nome>")
+        return 0
+    print(f"Profili in {profiles_module.profile_root()}:\n")
+    for profilo in profili:
+        print(f"  {profilo['nome']:24} ultimo uso {profilo['ultimo_uso']}  "
+              f"{profilo['byte'] / 1_048_576:.1f} MB")
+    return 0
 
 
 def _cmd_monitor(args) -> int:

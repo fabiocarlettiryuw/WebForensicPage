@@ -41,8 +41,20 @@ def acquire(url: str, output_root: Path, operator: str | None = None,
             record_video: bool = False, run_traceroute: bool = False,
             make_warc: bool = True, make_report: bool = True,
             viewport: tuple = (1440, 900), extra_wait_ms: int = 2500,
-            progress: Progress = _noop) -> dict:
+            profile: str | None = None, progress: Progress = _noop) -> dict:
     """Esegue l'acquisizione completa e restituisce il riepilogo."""
+    # Il profilo si verifica prima di toccare la rete: un nome sbagliato deve
+    # fallire subito, non dopo aver gia' contattato il bersaglio.
+    profile_dir = None
+    if profile:
+        from .profiles import profile_path
+
+        profile_dir = profile_path(profile)
+        if not profile_dir.is_dir():
+            raise ValueError(
+                f"profilo '{profile}' inesistente: crealo con "
+                f"'webforensicpage login <url> --profilo {profile}'")
+
     started = datetime.now(timezone.utc)
     case_dir = _unique_case_dir(Path(output_root), _case_name(url, started))
     case_dir.mkdir(parents=True)
@@ -74,11 +86,13 @@ def acquire(url: str, output_root: Path, operator: str | None = None,
 
     if render:
         progress("Apertura della pagina nel browser e acquisizione degli artefatti...")
+        if profile_dir is not None:
+            progress(f"  sessione autenticata, profilo: {profile}")
         try:
             rendered = capture.capture_rendered(
                 url, case_dir / "rendered", viewport=viewport,
                 record_video=record_video, extra_wait_ms=extra_wait_ms,
-                browser_channel=browser_channel)
+                browser_channel=browser_channel, profile_dir=profile_dir)
             capture_info["rendered"] = rendered
             progress(f"  DOM {rendered['dom']['bytes']} byte, "
                      f"{len(rendered.get('resources', []))} risorse, screenshot e PDF")

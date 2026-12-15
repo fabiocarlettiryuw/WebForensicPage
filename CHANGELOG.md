@@ -26,6 +26,9 @@ Prima versione pubblica.
 - Comando `verify` che ricalcola tutto e distingue reperti, documenti derivati
   e file estranei al manifesto.
 - Relazione tecnica in Markdown e PDF, con limiti dichiarati.
+- Comandi `login` e `profili`: profili di browser persistenti per acquisire
+  chat e aree riservate dietro autenticazione; la sessione usata viene annotata
+  nel manifesto e riportata nella relazione.
 - Comando `monitor`: riacquisizione a intervalli, confronto per impronta di
   contenuto, diff testuale delle variazioni, marcatura a ogni controllo oppure
   solo sulle variazioni; nessun pacchetto sovrascrive il precedente.

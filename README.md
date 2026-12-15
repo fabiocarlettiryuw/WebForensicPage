@@ -12,25 +12,63 @@
 
 # WebForensicPage
 
-**Acquisizione forense di pagine web con impronta crittografica e marca temporale verificabile.**
+**Tool gratuito e multipiattaforma per l'acquisizione forense di pagine web e
+chat, a supporto del consulente tecnico di parte.**
 
-Dato un URL — HTML statico, PHP, framework JavaScript, non fa differenza: al
-client arriva comunque una risposta HTTP — WebForensicPage produce un pacchetto
-sigillato che dimostra **cosa** c'era a quell'indirizzo e **da quando** esiste
-quella copia, in modo che un terzo possa verificarlo in autonomia anche anni
-dopo, senza fidarsi di chi ha eseguito l'acquisizione.
+## L'informatica forense e la prova volatile
 
-```
-webforensicpage capture https://esempio.it/pagina.php -o ./acquisizioni
-webforensicpage verify  ./acquisizioni/20261215T173000Z_esempio.it
-```
+L'informatica forense si occupa di individuare, acquisire, conservare,
+analizzare e presentare dati digitali in modo che reggano in un procedimento.
+Il principio che la governa e' uno solo: chi esamina la prova dopo di te deve
+poter ripetere i tuoi passaggi e ottenere lo stesso risultato. Se non e'
+ripetibile, non e' prova: e' un'affermazione.
 
-```
-========================================================================
-ESITO: INTEGRO
-Il contenuto acquisito esisteva gia' al 2026-12-15T17:30:12+00:00
-========================================================================
-```
+Oggi gran parte delle condotte che finiscono davanti a un giudice non lascia
+tracce su un disco sequestrato, ma su una pagina. Diffamazioni in un post o in
+un commento, recensioni false, molestie in un gruppo, minacce in una chat,
+contenuti che violano la riservatezza, pubblicazioni che un interessato ha
+diritto di veder rimosse: tutto accade su blog, social network, forum,
+marketplace e servizi di messaggistica. E tutto, su quelle piattaforme, puo'
+sparire in pochi secondi. Un post si cancella, un profilo si rende privato, un
+messaggio si ritira per tutti, una pagina si aggiorna e la versione contestata
+non esiste piu'.
+
+Qui sta il problema pratico di chi assiste la parte lesa: **la prova e'
+volatile e appartiene a un terzo**. Lo screenshot che il cliente porta allo
+studio dimostra soltanto che qualcuno ha prodotto quell'immagine; non dice da
+quale server arrivasse il contenuto, non dice quando e' stato raccolto, e
+chiunque puo' modificarlo senza lasciare traccia. Una fotografia dello schermo
+e' contestabile ex art. 2712 c.c. con un semplice disconoscimento.
+
+## Che cosa fa WebForensicPage
+
+Fissa il contenuto *prima* che sparisca, in un pacchetto che un terzo puo'
+verificare da solo, anche anni dopo e senza fidarsi di chi lo ha prodotto: il
+contenuto integrale, i dati che ne dimostrano la provenienza, un'impronta
+crittografica che rende rilevabile qualunque alterazione e una marca temporale
+che fissa la data.
+
+Nasce per il lavoro del consulente tecnico di parte e per gli ambiti in cui la
+tempestivita' dell'acquisizione decide l'esito:
+
+| Ambito | Cosa serve fissare |
+| --- | --- |
+| **Diffamazione online** | il post, il commento, la recensione e il profilo che li ha pubblicati, prima della cancellazione |
+| **Diritto all'oblio** | lo stato della pagina e dei risultati di ricerca al momento della richiesta di deindicizzazione, e la prova della permanenza dopo la diffida |
+| **Web reputation** | recensioni false o seriali, campagne denigratorie, contenuti ripubblicati su piu' domini |
+| **Stalking e molestie** | messaggi, chat di gruppo, profili creati per molestare, nella loro successione temporale |
+| **Violazione di marchi e diritto d'autore** | contenuti copiati, siti clone, uso illecito di segni distintivi |
+| **Concorrenza sleale** | listini, claim pubblicitari, condizioni contrattuali pubblicate e poi modificate |
+| **Inadempimenti documentati online** | condizioni di vendita, disponibilita', prezzi al momento dell'ordine |
+| **Trattamenti illeciti di dati** | pubblicazione di dati personali, cookie e tracciatori attivi, informative effettivamente esposte |
+
+Lo strumento e' **gratuito, open source (MIT) e multipiattaforma**: gira su
+GNU/Linux, macOS e Windows 11, da riga di comando, da interfaccia grafica o
+come eseguibile autonomo che non richiede installazione.
+
+Non sostituisce il consulente e non emette giudizi: gli mette in mano un
+reperto difendibile e una relazione tecnica che documenta come e' stato
+formato, lasciando a lui la valutazione.
 
 ## Perche' uno screenshot non basta
 
@@ -147,6 +185,10 @@ webforensicpage capture https://esempio.it/api/stato --no-render
 # acquisizione con video della sessione e traceroute verso l'host
 webforensicpage capture https://esempio.it --video --traceroute
 
+# chat o area riservata, con il profilo autenticato creato in precedenza
+webforensicpage capture https://web.whatsapp.com --profilo cliente-rossi \
+  -o ~/acquisizioni --case "CTP 114/2026"
+
 # sorveglianza di una pagina che potrebbe essere modificata o rimossa
 webforensicpage monitor https://esempio.it/post-contestato \
   -o ./sorveglianza --interval 1h --stamp variazioni --case "CTP 114/2026"
@@ -176,6 +218,52 @@ openssl ts -verify -in timestamps/digicert.tsr -token_in \
 
 Questa e' la proprieta' che conta in perizia: la verifica non richiede di
 fidarsi dello strumento che ha acquisito.
+
+## Acquisizione di chat e aree riservate
+
+Chat e bacheche private sono pagine web come le altre, ma stanno dietro
+autenticazione: un browser headless appena avviato vedrebbe solo la schermata
+di accesso. Per questo l'accesso si fa una volta sola, a mano, e la sessione
+resta in un profilo riusabile:
+
+```bash
+# una tantum: si apre il browser, ci si autentica, si preme INVIO nel terminale
+webforensicpage login https://web.whatsapp.com --profilo cliente-rossi
+
+# da qui in poi le acquisizioni girano headless, con quella sessione
+webforensicpage capture https://web.whatsapp.com --profilo cliente-rossi \
+  -o ~/acquisizioni --operator "Nome Cognome" --case "CTP 114/2026"
+
+webforensicpage profili                       # elenco dei profili salvati
+webforensicpage profili --elimina cliente-rossi
+```
+
+Il comando `login` richiede un ambiente grafico: da SSH si usa l'inoltro X11
+(`ssh -X utente@host`), oppure lo si lancia dalla sessione grafica della
+macchina. Le acquisizioni successive non ne hanno bisogno.
+
+Funziona con qualunque servizio basato su web: WhatsApp Web, Telegram Web,
+Messenger, l'area messaggi dei social e dei marketplace, webmail, portali
+riservati. Non accede invece ai database locali delle app installate su
+telefono: l'estrazione da dispositivo mobile e' un'altra attivita', con altri
+strumenti e altre cautele.
+
+### Cautele, che qui contano quanto il codice
+
+- **Il profilo contiene i cookie di sessione** dell'utenza usata. Va trattato
+  come materiale riservato, conservato cifrato ed eliminato a incarico
+  concluso con `profili --elimina`.
+- **L'accesso deve essere legittimo.** La prassi difendibile e' che sia il
+  cliente stesso ad autenticarsi al proprio account, alla presenza del
+  consulente, dandone atto nel verbale. Usare credenziali altrui, anche se
+  fornite dal cliente, puo' integrare accesso abusivo a sistema informatico
+  (art. 615-ter c.p.).
+- **Il manifesto registra che l'acquisizione e' avvenuta con sessione
+  autenticata**, e la relazione lo riporta: e' un fatto da dichiarare, perche'
+  quel contenuto era visibile a quell'utenza e non necessariamente al pubblico.
+- **La chat documenta la conversazione come appare a quel capo del dialogo.**
+  Non prova chi fisicamente abbia digitato dall'altra parte: quello e' un
+  accertamento ulteriore, che di norma passa dai dati del gestore.
 
 ## Sorveglianza di una pagina nel tempo
 
@@ -235,7 +323,9 @@ Uno strumento forense serio dichiara cosa **non** dimostra:
 - senza marca qualificata eIDAS la data e' tecnicamente solida ma non gode della
   presunzione legale riservata ai prestatori qualificati;
 - l'orologio della macchina che acquisisce e' documentato con lo scarto rilevato
-  rispetto a NTP, ma **non fa fede**: fa fede solo l'ora della TSA.
+  rispetto a NTP, ma **non fa fede**: fa fede solo l'ora della TSA;
+- l'acquisizione di una chat documenta **la conversazione come appare a quel capo
+  del dialogo**, non l'identita' di chi scriveva dall'altra parte.
 
 ## Uso lecito
 

@@ -101,10 +101,17 @@ def capture_rendered(url: str, out_dir: Path, timeout: int = 60000,
                      wait_until: str = "networkidle", extra_wait_ms: int = 2500,
                      save_resources: bool = True, scroll: bool = True,
                      locale: str = "it-IT", timezone_id: str = "Europe/Rome",
-                     browser_channel: str | None = None) -> dict:
+                     browser_channel: str | None = None,
+                     profile_dir: Path | None = None) -> dict:
     """Apre la pagina in Chromium headless e ne salva ogni artefatto.
 
     Richiede Playwright: `pip install playwright && playwright install chromium`.
+
+    Con `profile_dir` il browser riusa un profilo persistente creato in
+    precedenza con il comando `login`: e' cosi' che si acquisiscono le pagine
+    dietro autenticazione (chat, aree riservate, bacheche private). La sessione
+    usata viene annotata nel manifesto, perche' in perizia e' un fatto da
+    dichiarare: quel contenuto era visibile a quell'utenza, non al pubblico.
     """
     try:
         from playwright.sync_api import sync_playwright
@@ -138,13 +145,6 @@ def capture_rendered(url: str, out_dir: Path, timeout: int = 60000,
             # Su Windows 11 "msedge" usa il browser gia' installato nel sistema
             # ed evita di scaricare il Chromium di Playwright.
             launch_options["channel"] = browser_channel
-        browser = playwright.chromium.launch(**launch_options)
-        result["browser"] = {
-            "name": browser_channel or "chromium",
-            "channel": browser_channel,
-            "version": browser.version,
-            "playwright": getattr(playwright, "_version", "n/d"),
-        }
         context_options = {
             "user_agent": user_agent,
             "viewport": {"width": viewport[0], "height": viewport[1]},
@@ -156,8 +156,36 @@ def capture_rendered(url: str, out_dir: Path, timeout: int = 60000,
         }
         if video_dir is not None:
             context_options["record_video_dir"] = str(video_dir)
-        context = browser.new_context(**context_options)
-        page = context.new_page()
+
+        if profile_dir is not None:
+            # Profilo persistente: la sessione autenticata e' gia' dentro.
+            browser = None
+            context = playwright.chromium.launch_persistent_context(
+                str(profile_dir), headless=True, **launch_options, **context_options)
+            result["session"] = {
+                "authenticated_profile": Path(profile_dir).name,
+                "note": "acquisizione effettuata con sessione autenticata: il "
+                        "contenuto era visibile all'utenza di quel profilo, non "
+                        "necessariamente al pubblico",
+            }
+            result["browser"] = {
+                "name": browser_channel or "chromium",
+                "channel": browser_channel,
+                "version": context.browser.version if context.browser else "n/d",
+                "playwright": getattr(playwright, "_version", "n/d"),
+                "persistent_profile": True,
+            }
+        else:
+            browser = playwright.chromium.launch(**launch_options)
+            context = browser.new_context(**context_options)
+            result["browser"] = {
+                "name": browser_channel or "chromium",
+                "channel": browser_channel,
+                "version": browser.version,
+                "playwright": getattr(playwright, "_version", "n/d"),
+                "persistent_profile": False,
+            }
+        page = context.pages[0] if context.pages else context.new_page()
 
         page.on("console", lambda msg: console_log.append(
             {"type": msg.type, "text": msg.text[:2000]}))
@@ -249,7 +277,8 @@ def capture_rendered(url: str, out_dir: Path, timeout: int = 60000,
             video = page.video
             result["video"] = {"file": Path(video.path()).name} if video else None
         context.close()
-        browser.close()
+        if browser is not None:
+            browser.close()
 
     result["console"] = console_log
     result["resources"] = collected

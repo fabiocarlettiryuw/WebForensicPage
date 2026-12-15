@@ -56,6 +56,20 @@ def build_markdown(case_dir: Path) -> str:
         "",
     ]
 
+    sessione = (capture.get("rendered", {}) or {}).get("session")
+    if sessione:
+        lines += [
+            "### Sessione di accesso",
+            "",
+            "L'acquisizione e' stata eseguita con una **sessione autenticata**",
+            f"(profilo `{sessione.get('authenticated_profile')}`). Il contenuto",
+            "documentato era quindi visibile all'utenza con cui si e' effettuato",
+            "l'accesso e non necessariamente al pubblico indistinto. Le modalita'",
+            "dell'accesso e il titolo che lo legittima sono riportati nel verbale",
+            "di acquisizione.",
+            "",
+        ]
+
     clock = context.get("clock", {})
     if clock:
         lines += [
