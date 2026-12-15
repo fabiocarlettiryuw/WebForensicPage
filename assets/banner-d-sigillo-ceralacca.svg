@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="400" viewBox="0 0 1600 400" role="img" aria-label="WebForensicPage">
+  <defs>
+    <linearGradient id="carta" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#14161b"/>
+      <stop offset="1" stop-color="#0d0f13"/>
+    </linearGradient>
+    <linearGradient id="oro" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e8c97a"/>
+      <stop offset="0.5" stop-color="#c9a24a"/>
+      <stop offset="1" stop-color="#8f6f2c"/>
+    </linearGradient>
+    <radialGradient id="cera" cx="0.38" cy="0.32" r="0.75">
+      <stop offset="0" stop-color="#b8443a"/>
+      <stop offset="1" stop-color="#7d2420"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1600" height="400" fill="url(#carta)"/>
+  <rect x="48" y="30" width="1504" height="340" fill="none" stroke="#c9a24a" stroke-width="1" opacity="0.35"/>
+  <rect x="58" y="40" width="1484" height="320" fill="none" stroke="#c9a24a" stroke-width="0.6" opacity="0.2"/>
+
+  <!-- sigillo in ceralacca con nastro -->
+  <g transform="translate(1300 200)">
+    <path d="M-16 92 L-52 198 L-16 182 L10 210 L40 100 Z" fill="#7d2420" opacity="0.75" transform="translate(0 -96) scale(0.52)"/>
+    <path d="M-104 -22 Q-96 -66 -58 -84 Q-32 -108 0 -96 Q34 -110 62 -84 Q100 -68 104 -24 Q116 10 92 42 Q82 84 42 96 Q14 116 -14 100 Q-52 110 -76 76 Q-110 56 -104 -22 Z" fill="url(#cera)"/>
+    <path d="M-104 -22 Q-96 -66 -58 -84 Q-32 -108 0 -96 Q34 -110 62 -84 Q100 -68 104 -24 Q116 10 92 42 Q82 84 42 96 Q14 116 -14 100 Q-52 110 -76 76 Q-110 56 -104 -22 Z" fill="none" stroke="#5c1a17" stroke-width="2" opacity="0.6"/>
+    <circle r="68" fill="none" stroke="#e8b0a8" stroke-width="1.6" opacity="0.45"/>
+    <g fill="#f0cdc7">
+      <text y="-32" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" font-weight="700" letter-spacing="2.5">WEB</text>
+      <text y="-14" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" font-weight="700" letter-spacing="1.5">FORENSIC</text>
+      <text y="4" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" font-weight="700" letter-spacing="2.5">PAGE</text>
+    </g>
+    <rect x="-40" y="16" width="80" height="1.4" fill="#f0cdc7" opacity="0.7"/>
+    <text y="40" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="11" fill="#f0cdc7" opacity="0.9">RFC 3161</text>
+  </g>
+
+  <!-- testo -->
+  <g transform="translate(110 0)">
+    <text x="0" y="104" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#c9a24a" letter-spacing="6">ACQUISIZIONE FORENSE DI PAGINE WEB</text>
+    <text x="0" y="188" font-family="Crimson Text, Cardo, serif" font-size="72" font-weight="700" fill="#f3efe6">WebForensicPage</text>
+    <text x="0" y="234" font-family="Inter, sans-serif" font-size="21" font-weight="400" fill="#a4a9b4">Cosa c'era a quell'indirizzo, e da quando esiste questa copia.</text>
+    <text x="0" y="266" font-family="Inter, sans-serif" font-size="21" font-weight="400" fill="#7f8694">Verificabile da chiunque, anche anni dopo, senza fidarsi di chi ha acquisito.</text>
+    <g font-family="DejaVu Sans Mono, monospace" font-size="13">
+      <text x="0" y="302" fill="#6b7280">merkle root</text>
+      <text x="108" y="302" fill="#c9a24a">9f2c7a04e1bb5d83c6f0a92e4d17b8c5e3a06f91d2c4b87e5a1f036d9c2e8b74</text>
+    </g>
+    <g transform="translate(0 326)">
+      <rect x="0" y="-14" width="34" height="1.6" fill="#c9a24a" opacity="0.75"/>
+      <text x="0" y="12" font-family="Inter, sans-serif" font-size="14.5" font-weight="500" fill="#8c9099">Realizzato da <tspan fill="#d9d4c7" font-weight="600">Fabio Carletti</tspan> <tspan fill="#8c9099">aka</tspan> <tspan fill="#c9a24a" font-weight="600">Ryuw</tspan></text>
+    </g>
+  </g>
+</svg>

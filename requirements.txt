@@ -1,0 +1,9 @@
+requests>=2.31
+asn1crypto>=1.5
+cryptography>=42.0
+dnspython>=2.6
+playwright>=1.44
+warcio>=1.7
+reportlab>=4.1
+# opzionale: ancoraggio su blockchain Bitcoin
+# opentimestamps-client>=0.7

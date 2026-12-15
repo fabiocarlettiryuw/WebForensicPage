@@ -1,0 +1,54 @@
+name: build-windows
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installa le dipendenze
+        run: |
+          python -m pip install --upgrade pip wheel
+          pip install -e ".[build]"
+
+      - name: Compila gli eseguibili
+        run: python -m PyInstaller packaging\webforensicpage.spec --clean --noconfirm
+
+      - name: Prova di avvio
+        run: |
+          dist\webforensicpage.exe --version
+          dist\webforensicpage.exe tsa-list
+
+      - name: Calcola le impronte
+        shell: pwsh
+        run: |
+          Get-ChildItem dist\*.exe | ForEach-Object {
+            $h = (Get-FileHash $_.FullName -Algorithm SHA256).Hash
+            Add-Content dist\SHA256SUMS.txt "$h  $($_.Name)"
+          }
+          Get-Content dist\SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: webforensicpage-windows-x64
+          path: |
+            dist/webforensicpage.exe
+            dist/webforensicpage-gui.exe
+            dist/SHA256SUMS.txt
+
+      - name: Allega gli eseguibili alla release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/webforensicpage.exe
+            dist/webforensicpage-gui.exe
+            dist/SHA256SUMS.txt

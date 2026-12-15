@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+.venv-build/
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+# pacchetti di acquisizione: non vanno mai nel repository
+acquisizioni/
+*.warc.gz
+*.tsr
+*.ots
+packaging/icon.ico
