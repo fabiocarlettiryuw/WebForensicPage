@@ -15,6 +15,8 @@
 **Tool gratuito e multipiattaforma per l'acquisizione forense di pagine web e
 chat, a supporto del consulente tecnico di parte.**
 
+*Ideato e realizzato da **Fabio Carletti** aka **Ryuw**.*
+
 ## L'informatica forense e la prova volatile
 
 L'informatica forense si occupa di individuare, acquisire, conservare,
