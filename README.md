@@ -3,8 +3,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/fabiocarlettiryuw/webforensicpage/actions/workflows/tests.yml"><img src="https://github.com/fabiocarlettiryuw/webforensicpage/actions/workflows/tests.yml/badge.svg" alt="test"></a>
-  <a href="https://github.com/fabiocarlettiryuw/webforensicpage/actions/workflows/build-windows.yml"><img src="https://github.com/fabiocarlettiryuw/webforensicpage/actions/workflows/build-windows.yml/badge.svg" alt="build windows"></a>
+  <a href="https://github.com/fabiocarlettiryuw/WebForensicPage/actions/workflows/tests.yml"><img src="https://github.com/fabiocarlettiryuw/WebForensicPage/actions/workflows/tests.yml/badge.svg" alt="test"></a>
+  <a href="https://github.com/fabiocarlettiryuw/WebForensicPage/actions/workflows/build-windows.yml"><img src="https://github.com/fabiocarlettiryuw/WebForensicPage/actions/workflows/build-windows.yml/badge.svg" alt="build windows"></a>
   <img src="https://img.shields.io/badge/python-3.10%2B-blue" alt="python">
   <img src="https://img.shields.io/badge/licenza-MIT-green" alt="licenza">
   <img src="https://img.shields.io/badge/RFC-3161-orange" alt="rfc3161">
@@ -148,7 +148,7 @@ Il comando ha anche la forma breve `wfp`.
 
 ### Windows 11 — eseguibile, nessuna installazione
 
-Si scarica dalla pagina [Releases](https://github.com/fabiocarlettiryuw/webforensicpage/releases):
+Si scarica dalla pagina [Releases](https://github.com/fabiocarlettiryuw/WebForensicPage/releases):
 
 | File | Uso |
 | --- | --- |
@@ -341,7 +341,7 @@ L'uso dello strumento non attribuisce alcun diritto di accesso.
 ## Contributi
 
 Segnalazioni e proposte sono benvenute tramite
-[issue](https://github.com/fabiocarlettiryuw/webforensicpage/issues). Prima di una
+[issue](https://github.com/fabiocarlettiryuw/WebForensicPage/issues). Prima di una
 pull request: `ruff check webforensicpage tests && pytest -v`.
 
 ## Autore
